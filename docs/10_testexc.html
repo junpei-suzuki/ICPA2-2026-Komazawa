@@ -844,7 +844,7 @@ F-statistic: 22.48 on 1 and 11 DF,  p-value: 0.0006078</code></pre>
 </section>
 <section id="t検定をもう少していねいに" class="level3">
 <h3 class="anchored" data-anchor-id="t検定をもう少していねいに">t検定をもう少していねいに</h3>
-<p>以上からドーナツの係数は0.01%水準で有意であることがわかったが、この検定をもう少し詳細に見てみよう。行なっているのは<span class="math inline">\(t\)</span>検定で、<span class="math inline">\(t\)</span>値4.742が<span class="math inline">\(t\)</span>分布上でどれくらいレアかを評価している。ここで<span class="math inline">\(t\)</span>分布は自由度によって形がかわることは学んだ通りだが、実は上記の分析結果の下から3行目に<code>11 degrees of freedom</code>と記載があり、自由度11であることがわかる。上記の<span class="math inline">\(p\)</span>値は両側検定で算出されているが、これはすなわち自由度11の<span class="math inline">\(t\)</span>分布上で4.742以上または-4.742以下の値が出る確率を計算しているのである。</p>
+<p>以上からドーナツの係数は0.1%水準で有意であることがわかったが、この検定をもう少し詳細に見てみよう。行なっているのは<span class="math inline">\(t\)</span>検定で、<span class="math inline">\(t\)</span>値4.742が<span class="math inline">\(t\)</span>分布上でどれくらいレアかを評価している。ここで<span class="math inline">\(t\)</span>分布は自由度によって形がかわることは学んだ通りだが、実は上記の分析結果の下から3行目に<code>11 degrees of freedom</code>と記載があり、自由度11であることがわかる。上記の<span class="math inline">\(p\)</span>値は両側検定で算出されているが、これはすなわち自由度11の<span class="math inline">\(t\)</span>分布上で4.742以上または-4.742以下の値が出る確率を計算しているのである。</p>
 <p>この確率の計算は上記の<code>pt()</code>関数を使えば行うことができる。自由度は11、<span class="math inline">\(t\)</span>値は4.742なので、以下のコマンドを実行することで分析結果と同じ<span class="math inline">\(p\)</span>値が計算できるはずだ。</p>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb26"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a>tval <span class="ot">&lt;-</span> <span class="fl">4.742</span> <span class="co"># t値</span></span>
