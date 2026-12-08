@@ -32,13 +32,13 @@ metadata-files:
 ::: {.notes}
 目標15分
 :::
-## 本日の目的と到達目標
+## 本日の目的と到達目標 {.smaller}
 #### 目的
 回帰分析のスタンダードである多変量モデルを紹介する。二変量モデルについて復習した後、多変量モデルが内生性の問題にどのように対処するのかを議論する。統制すべき変数を統制しない時に発生する欠落変数バイアスや、独立変数に測定誤差が含まれる場合の問題も合わせて検討する。
 
 ::: {.fragment .fade-in}
 #### 到達目標
-1. 多変量回帰モデル（$Y_i=\beta_0+\beta_{1}X_{i}+\cdots+\beta_{k}X_{i}+\varepsilon_i$）の係数の意味を説明できる。
+1. 多変量回帰モデル（$Y_i=\beta_0+\beta_{1}X_{1i}+\beta_{2}X_{2i}+\cdots+\beta_{k}X_{ki}+\varepsilon_i$）の係数の意味を説明できる。
 1. 多変量モデルが欠落変数バイアスにどのように対処できるのかを説明できる。
 1. 欠落変数バイアスが生じる2つの条件を列挙できる。
 1. 従属変数および独立変数における測定誤差の存在が係数の推定値に与える影響を説明できる。
@@ -49,18 +49,20 @@ metadata-files:
 ![](figs/graphic_syllabus_ICPA2.png){.r-stretch}
 
 ## 小テストの講評
-TBD
+- 受験者数189人
+- 平均6.95/12点
+- 標準偏差3.12点
+- 最小値0点
+- 最大値12点
 
-<!-- - 受験者数158人 -->
-<!-- - 平均7.86/10点 -->
-<!-- - 標準偏差2.4点 -->
-<!-- - 最小値0点 -->
-<!-- - 最大値10点 -->
-
-<!-- よくできました。注意すべきは問6・問7（→[正答](08_testbasics_quiz.qmd)） -->
+問6以降の正答率が低い（→[正答](10_testexec_assign.qmd)）
 
 # 二変量から多変量へ
+::: {.notes}
+ここまで15分
 
+目標10分
+:::
 ```{r}
 #| echo: false
 Sales <- read_dta("data/Ch3_ChapterExample_RetailSales.dta")
@@ -162,6 +164,10 @@ Sales |>
 
 :::
 
+::: {.notes}
+12月は全体的な平均と比べて売上高が56億ドル大きい
+:::
+
 ## 分析結果
 ```{r}
 Sales_result_bivar <- lm(RetailBillions ~ temperature,
@@ -190,15 +196,20 @@ modelsummary(
 
 
 ```
-
+注：()内は標準誤差、[]内はt値。
 
 # 多変量回帰分析
+::: {.notes}
+ここまで25分
+
+目標15分
+:::
 ## 多変量回帰分析（重回帰分析）
 #### multiple regression
 $k$個の独立変数を含む以下の多変量モデルを推定
 
 $$
-Y_i=\beta_0+\underbrace{\beta_{1}X_{i1}+\beta_{2}X_{2i}+\cdots+\beta_{k}X_{ki}}_{k\text{個の独立変数}}+\varepsilon_i
+Y_i=\beta_0+\underbrace{\beta_{1}X_{1i}+\beta_{2}X_{2i}+\cdots+\beta_{k}X_{ki}}_{k\text{個の独立変数}}+\varepsilon_i
 $$
 
 ::: {.incremental}
@@ -213,7 +224,13 @@ $$
 推定プロセスは二変量と基本的には同じ
 
 ::: {.incremental}
-- 残差平方和：$\sum \hat{\varepsilon_{i}}^2=\sum (\underbrace{Y_{i} - \hat{Y}_{i}}_{残差})^2=\sum \{Y_{i}-(\hat{\beta_{0}}+\hat{\beta_{1}}X_{1i}+\hat{\beta_{2}}X_{2i}+\cdots+\hat{\beta_{k}}X_{ki})\}^2$
+- 残差平方和：
+   $$
+   \begin{align}
+   \sum \hat{\varepsilon_{i}}^2&=\sum (\underbrace{Y_{i} - \hat{Y}_{i}}_{残差})^2 \\
+   &=\sum \{Y_{i}-(\hat{\beta_{0}}+\hat{\beta_{1}}X_{1i}+\hat{\beta_{2}}X_{2i}+\cdots+\hat{\beta_{k}}X_{ki})\}^2
+   \end{align}
+   $$
 - 残差平方和を最小化する$\hat{\beta}_{0}, \hat{\beta}_{1}, \cdots, \hat{\beta}_{k}$を求める
    - 数学的に求めようとすると微積分＋線形代数が必要
    - 実際にはRがやってくれる
@@ -275,9 +292,18 @@ modelsummary(
     - 多くの活動→高賃金
 - 多変量モデル(b)：$賃金_{i}=\beta_{0}+\beta_{1}成人身長_{i}+\beta_{2}青年期の身長_{i}+\beta_{3}運動部所属_{i}+\beta_{4}クラブ所属数_{i}+\varepsilon_{i}$
   - 今度は青年期の身長の影響が消えた！
+
 :::
 
 # 欠落変数バイアス
+::: {.notes}
+ここまで40分
+
+休憩5分
+
+目標20分
+:::
+
 ## 欠落変数バイアス
 #### omitted variable bias
 従属変数に影響し、独立変数と相関している変数をモデルに含めないと関心のある独立変数の推定値が歪む
@@ -327,7 +353,7 @@ $$
 
 ---
 
-2つの独立変数$X_{1i}$と$X_{2i}$の関係をモデル化した補助回帰分析を考えてみる。[^notes2]
+2つの独立変数$X_{1i}$と$X_{2i}$の関係をモデル化した**補助回帰分析**を考えてみる。[^notes2]
 $$
 X_{2i}=\delta_{0}+\delta_{1}X_{1i}+\tau_{i}
 $$
@@ -370,6 +396,12 @@ $$
 
 
 # 測定誤差
+::: {.notes}
+ここまで65分（01:05:00）
+
+目標20分
+:::
+
 ## クイズ
 ```{r}
 USPresident <- readRDS("~/Documents/ICPA2-2026-Komazawa/USPresident.RDS")
@@ -463,7 +495,7 @@ $$
 \begin{align}
 　　　Y_{i}&=\beta_{0}+\beta_{1}X_{1i}^{*}+\nu_{i} \\
      　　　&=\beta_{0}+\beta_{1}(X_{1i}-\nu_{i})+\varepsilon_{i} \\
-     　　　&=\beta_{0}+\beta_{1}\underbrace{X_{1i}}_{=X_{1i}^{*}+\nu_{i}}+(\underbrace{-\beta_{1}\nu_{i}+\varepsilon_{i}}_{新しい誤差項})
+     　　　&=\beta_{0}+\beta_{1}\underbrace{X_{1i}}_{=X_{1i}^{*}+\nu_{i}}+\underbrace{(-\beta_{1}\nu_{i}+\varepsilon_{i})}_{新しい誤差項}
 \end{align}
 $$
 
@@ -476,13 +508,20 @@ $$
 :::
 
 # まとめ
-## 本日の目的と到達目標
+::: {.notes}
+ここまで85分（01:25:00）
+
+目標20分
+:::
+
+
+## 本日の目的と到達目標 {.smaller}
 #### 目的
 回帰分析のスタンダードである多変量モデルを紹介する。二変量モデルについて復習した後、多変量モデルが内生性の問題にどのように対処するのかを議論する。統制すべき変数を統制しない時に発生する欠落変数バイアスや、独立変数に測定誤差が含まれる場合の問題も合わせて検討する。
 
 ::: {.fragment .fade-in}
 #### 到達目標
-1. 多変量回帰モデル（$Y_i=\beta_0+\beta_{1}X_{i}+\cdots+\beta_{k}X_{i}+\varepsilon_i$）の係数の意味を説明できる。
+1. 多変量回帰モデル（$Y_i=\beta_0+\beta_{1}X_{1i}+\beta_{2}X_{2i}+\cdots+\beta_{k}X_{ki}+\varepsilon_i$）の係数の意味を説明できる。
 1. 多変量モデルが欠落変数バイアスにどのように対処できるのかを説明できる。
 1. 欠落変数バイアスが生じる2つの条件を列挙できる。
 1. 従属変数および独立変数における測定誤差の存在が係数の推定値に与える影響を説明できる。

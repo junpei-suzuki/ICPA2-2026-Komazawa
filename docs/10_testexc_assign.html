@@ -20,6 +20,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -349,63 +384,186 @@ window.Quarto = {
 <h2 class="anchored" data-anchor-id="問題">問題</h2>
 <p>問１：学力の尺度として日本で広く使われる指標である<strong>偏差値は、テストの点数を平均50、標準偏差10になるように変換したもの</strong>である。ここでは、偏差値が平均50、標準偏差10の正規分布に従うと仮定しよう。このとき、55以下の偏差値が出る確率を<code>pnorm()</code>を使って求めた場合、正しい値はどうなるか。小数点以下<strong>2桁</strong>まで数値を入力しなさい（小数第3位を四捨五入）。</p>
 <ul>
-<li>数値を入力：<u>　　　</u></li>
+<li>数値を入力：<u>　0.69　</u></li>
 </ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pnorm</span>(<span class="dv">55</span>, <span class="at">mean =</span> <span class="dv">50</span>, <span class="at">sd =</span> <span class="dv">10</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.6914625</code></pre>
+</div>
+</div>
 <p>問２：<strong>70以上</strong>の偏差値が出る確率を<code>pnorm()</code>を使って求めた時正しい値はどうなるか。小数点以下<strong>2桁</strong>まで数値を入力しなさい（小数第3位を四捨五入）。</p>
 <ul>
-<li>数値を入力：<u>　　　</u></li>
+<li>数値を入力：<u>　0.02　</u></li>
 </ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="dv">1</span> <span class="sc">-</span> <span class="fu">pnorm</span>(<span class="dv">70</span>, <span class="at">mean =</span> <span class="dv">50</span>, <span class="at">sd =</span> <span class="dv">10</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.02275013</code></pre>
+</div>
+</div>
 <p>問３：<strong>30以上60以下</strong>の偏差値が出る確率を<code>pnorm()</code>を使って求めた時正しい値はどうなるか。小数点以下<strong>2桁</strong>まで数値を入力しなさい（小数第3位を四捨五入）。</p>
 <ul>
-<li>数値を入力：<u>　　　</u></li>
+<li>数値を入力：<u>　0.82　</u></li>
 </ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">pnorm</span>(<span class="dv">60</span>, <span class="at">mean =</span> <span class="dv">50</span>, <span class="at">sd =</span> <span class="dv">10</span>) <span class="sc">-</span> <span class="fu">pnorm</span>(<span class="dv">30</span>, <span class="at">mean =</span> <span class="dv">50</span>, <span class="at">sd =</span> <span class="dv">10</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.8185946</code></pre>
+</div>
+</div>
 <p>問４：<strong>下位15%</strong>に相当する偏差値を<code>qnorm()</code>を使って求めた時正しい値はどうなるか。小数点以下<strong>2桁</strong>まで数値を入力しなさい（小数第3位を四捨五入）。</p>
 <ul>
-<li>数値を入力：<u>　　　</u></li>
+<li>数値を入力：<u>　39.64　</u></li>
 </ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">qnorm</span>(<span class="fl">0.15</span>, <span class="at">mean =</span> <span class="dv">50</span>, <span class="at">sd =</span> <span class="dv">10</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 39.63567</code></pre>
+</div>
+</div>
 <p>問５：<strong>上位5%</strong>に相当する偏差値を<code>qnorm()</code>を使って求めた時正しい値はどうなるか。小数点以下<strong>2桁</strong>まで数値を入力しなさい（小数第3位を四捨五入）。</p>
 <ul>
-<li>数値を入力：<u>　　　</u></li>
+<li>数値を入力：<u>　66.49　</u></li>
 </ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">qnorm</span>(<span class="dv">1</span> <span class="sc">-</span> <span class="fl">0.05</span>, <span class="at">mean =</span> <span class="dv">50</span>, <span class="at">sd =</span> <span class="dv">10</span>)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 66.44854</code></pre>
+</div>
+</div>
 <p>問６：<a href="07_OLSexec_assign.qmd">第7回実習課題</a>で用いたデータ（07_USPresident.RDS）を再び用いて、<strong>現職の大統領が立候補している場合に</strong>実質可処分所得の変化が与党候補者の得票率にどのような影響を与えるか、モデルを推定して分析してみよう。実質可処分所得の変化の係数は何%水準で有意か、適切なものを以下から選べ。</p>
 <ol type="1">
 <li>0.1%</li>
-<li>1%</li>
+<li>1%◯</li>
 <li>5%</li>
 <li>10%</li>
 <li>全く有意ではない</li>
 </ol>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># データのインポート</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>dta <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"07_USPresident.RDS"</span>)</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="co"># 現職立候補</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>OLSResult_Incum <span class="ot">&lt;-</span> <span class="fu">lm</span>(Vote100 <span class="sc">~</span> RDI, <span class="at">data =</span> dta, <span class="at">subset =</span> (Reelection <span class="sc">==</span> <span class="dv">1</span>))</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(OLSResult_Incum)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = Vote100 ~ RDI, data = dta, subset = (Reelection == 
+    1))
+
+Residuals:
+   Min     1Q Median     3Q    Max 
+-3.369 -2.482 -1.586  2.588  5.574 
+
+Coefficients:
+            Estimate Std. Error t value Pr(&gt;|t|)    
+(Intercept)  47.3546     2.2315  21.221  1.3e-07 ***
+RDI           2.4169     0.6152   3.928  0.00569 ** 
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 3.347 on 7 degrees of freedom
+Multiple R-squared:  0.688, Adjusted R-squared:  0.6434 
+F-statistic: 15.43 on 1 and 7 DF,  p-value: 0.005687</code></pre>
+</div>
+</div>
 <p>問７：問６の分析結果の<span class="math inline">\(t\)</span>検定を詳しく見てみる。実質可処分所得の変化の係数の<span class="math inline">\(p\)</span>値を計算するコマンドを実行した結果を<strong>四捨五入を一切せず、そのまま入力しなさい。</strong>（<span class="math inline">\(t\)</span>値は<code>summary()</code>の実行結果の値をそのまま用いること）</p>
 <ul>
-<li>数値を入力：<u>　　　</u></li>
+<li>数値を入力：<u>　0.005690271　</u></li>
 </ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="dv">2</span> <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fu">pt</span>(<span class="fu">abs</span>(<span class="fl">3.928</span>), <span class="at">df =</span> <span class="dv">7</span>))</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.005690271</code></pre>
+</div>
+</div>
 <p>問８：問６の分析結果から、<code>confint()</code>を使って実質可処分所得の変化の係数の95%信頼区間を計算してみよう。この信頼区間の<strong>下限</strong>の正しい値はどうなるか。小数点以下<strong>2桁</strong>まで数値を入力しなさい（小数第3位を四捨五入）。</p>
 <ul>
-<li>数値を入力：<u>　　　</u></li>
+<li>数値を入力：<u>　-0.96　</u></li>
 </ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="fu">confint</span>(OLSResult_Incum)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                 2.5 %    97.5 %
+(Intercept) 42.0779921 52.631156
+RDI          0.9620881  3.871644</code></pre>
+</div>
+</div>
 <p>問９：<a href="07_OLSexec_assign.qmd">第7回実習課題</a>で用いたデータ（07_USPresident.RDS）を再び用いて、今度は<strong>現職の大統領が立候補していない場合に</strong>実質可処分所得の変化が与党候補者の得票率にどのような影響を与えるか、モデルを推定して分析してみよう。実質可処分所得の変化の係数は何%水準で有意か、適切なものを以下から選べ。</p>
 <ol type="1">
 <li>0.1%</li>
 <li>1%</li>
 <li>5%</li>
 <li>10%</li>
-<li>全く有意ではない</li>
+<li>全く有意ではない◯</li>
 </ol>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 現職不出馬</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>OLSResult_NoIncum <span class="ot">&lt;-</span> <span class="fu">lm</span>(Vote100 <span class="sc">~</span> RDI, <span class="at">data =</span> dta, <span class="at">subset =</span> (Reelection <span class="sc">==</span> <span class="dv">0</span>))</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(OLSResult_NoIncum)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+Call:
+lm(formula = Vote100 ~ RDI, data = dta, subset = (Reelection == 
+    0))
+
+Residuals:
+    Min      1Q  Median      3Q     Max 
+-4.1348 -1.5920 -0.0031  2.0362  3.7920 
+
+Coefficients:
+            Estimate Std. Error t value Pr(&gt;|t|)    
+(Intercept)  47.4908     1.8614  25.513 3.63e-08 ***
+RDI           0.6986     0.7330   0.953    0.372    
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 2.853 on 7 degrees of freedom
+Multiple R-squared:  0.1149,    Adjusted R-squared:  -0.01158 
+F-statistic: 0.9084 on 1 and 7 DF,  p-value: 0.3723</code></pre>
+</div>
+</div>
 <p>問１０：問９の分析結果の<span class="math inline">\(t\)</span>検定を詳しく見てみる。実質可処分所得の変化の係数の<span class="math inline">\(p\)</span>値を計算するコマンドを実行した結果を<strong>四捨五入を一切せず、そのまま入力しなさい。</strong>（<span class="math inline">\(t\)</span>値は<code>summary()</code>の実行結果の値をそのまま用いること）</p>
 <ul>
-<li>数値を入力：<u>　　　</u></li>
+<li>数値を入力：<u>　0.3723304　</u></li>
 </ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="dv">2</span> <span class="sc">*</span> (<span class="dv">1</span> <span class="sc">-</span> <span class="fu">pt</span>(<span class="fu">abs</span>(<span class="fl">0.953</span>), <span class="at">df =</span> <span class="dv">7</span>))</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.3723304</code></pre>
+</div>
+</div>
 <p>問１１：問９の分析結果から、<code>confint()</code>を使って実質可処分所得の変化の係数の95%信頼区間を計算してみよう。この信頼区間の<strong>下限</strong>の正しい値はどうなるか。小数点以下<strong>2桁</strong>まで数値を入力しなさい（小数第3位を四捨五入）。</p>
 <ul>
-<li>数値を入力：<u>　　　</u></li>
+<li>数値を入力：<u>　-1.03　</u></li>
 </ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="fu">confint</span>(OLSResult_NoIncum)</span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>                2.5 %    97.5 %
+(Intercept) 43.089194 51.892349
+RDI         -1.034627  2.431856</code></pre>
+</div>
+</div>
 <p>問１２：問９の分析結果について、検出力を考えてみよう。推定された実質可処分所得変化の係数が真の値であると仮定し、標準誤差も推定結果のものを用いた場合に、正の影響を検出する片側5%の検定における検出力はどれくらいになるか。以下から最も近い値を選びなさい。<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a></p>
 <ol type="1">
 <li>14%</li>
-<li>24%</li>
+<li>24%◯</li>
 <li>34%</li>
 <li>44%</li>
 </ol>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a>true <span class="ot">&lt;-</span> <span class="fl">0.6986</span> <span class="co"># 真の値</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>se   <span class="ot">&lt;-</span> <span class="fl">0.7330</span> <span class="co"># 標準誤差</span></span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>cval <span class="ot">&lt;-</span> <span class="fu">qnorm</span>(<span class="fl">0.95</span>, <span class="at">mean =</span> <span class="dv">0</span>, <span class="at">sd =</span> se) <span class="co"># 片側5%水準の臨界値</span></span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a><span class="dv">1</span> <span class="sc">-</span> <span class="fu">pnorm</span>(cval, <span class="at">mean =</span> true, <span class="at">sd =</span> se) <span class="co"># 検出力</span></span></code></pre></div><button title="コピー" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0.2445365</code></pre>
+</div>
+</div>
 
 
 </section>

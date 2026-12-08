@@ -184,14 +184,14 @@
           display:block!important;
       }</style></aside>
 </section>
-<section id="本日の目的と到達目標" class="slide level2">
+<section id="本日の目的と到達目標" class="slide level2 smaller">
 <h2>本日の目的と到達目標</h2>
 <h4 id="目的">目的</h4>
 <p>回帰分析のスタンダードである多変量モデルを紹介する。二変量モデルについて復習した後、多変量モデルが内生性の問題にどのように対処するのかを議論する。統制すべき変数を統制しない時に発生する欠落変数バイアスや、独立変数に測定誤差が含まれる場合の問題も合わせて検討する。</p>
 <div class="fragment fade-in">
 <h4 id="到達目標">到達目標</h4>
 <ol type="1">
-<li>多変量回帰モデル（<span class="math inline">\(Y_i=\beta_0+\beta_{1}X_{i}+\cdots+\beta_{k}X_{i}+\varepsilon_i\)</span>）の係数の意味を説明できる。</li>
+<li>多変量回帰モデル（<span class="math inline">\(Y_i=\beta_0+\beta_{1}X_{1i}+\beta_{2}X_{2i}+\cdots+\beta_{k}X_{ki}+\varepsilon_i\)</span>）の係数の意味を説明できる。</li>
 <li>多変量モデルが欠落変数バイアスにどのように対処できるのかを説明できる。</li>
 <li>欠落変数バイアスが生じる2つの条件を列挙できる。</li>
 <li>従属変数および独立変数における測定誤差の存在が係数の推定値に与える影響を説明できる。</li>
@@ -204,18 +204,32 @@
 </section>
 <section id="小テストの講評" class="slide level2">
 <h2>小テストの講評</h2>
-<p>TBD</p>
-<!-- - 受験者数158人 -->
-<!-- - 平均7.86/10点 -->
-<!-- - 標準偏差2.4点 -->
-<!-- - 最小値0点 -->
-<!-- - 最大値10点 -->
-<!-- よくできました。注意すべきは問6・問7（→[正答](08_testbasics_quiz.qmd)） -->
+<ul>
+<li>受験者数189人</li>
+<li>平均6.95/12点</li>
+<li>標準偏差3.12点</li>
+<li>最小値0点</li>
+<li>最大値12点</li>
+</ul>
+<p>問6以降の正答率が低い（→<a href="10_testexec_assign.qmd">正答</a>）</p>
 </section></section>
 <section>
 <section id="二変量から多変量へ" class="title-slide slide level1 center">
 <h1>二変量から多変量へ</h1>
-
+<aside class="notes">
+<p>ここまで15分</p>
+<p>目標10分</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="例気温と売上高" class="slide level2">
 <h2>例：気温と売上高</h2>
@@ -274,6 +288,19 @@
 </div>
 </div>
 </div>
+<aside class="notes">
+<p>12月は全体的な平均と比べて売上高が56億ドル大きい</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="分析結果" class="slide level2">
 <h2>分析結果</h2>
@@ -355,18 +382,32 @@
 
 </div>
 </div>
+<p>注：()内は標準誤差、[]内はt値。</p>
 </section></section>
 <section>
 <section id="多変量回帰分析" class="title-slide slide level1 center">
 <h1>多変量回帰分析</h1>
-
+<aside class="notes">
+<p>ここまで25分</p>
+<p>目標15分</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="多変量回帰分析重回帰分析" class="slide level2">
 <h2>多変量回帰分析（重回帰分析）</h2>
 <h4 id="multiple-regression">multiple regression</h4>
 <p><span class="math inline">\(k\)</span>個の独立変数を含む以下の多変量モデルを推定</p>
 <p><span class="math display">\[
-Y_i=\beta_0+\underbrace{\beta_{1}X_{i1}+\beta_{2}X_{2i}+\cdots+\beta_{k}X_{ki}}_{k\text{個の独立変数}}+\varepsilon_i
+Y_i=\beta_0+\underbrace{\beta_{1}X_{1i}+\beta_{2}X_{2i}+\cdots+\beta_{k}X_{ki}}_{k\text{個の独立変数}}+\varepsilon_i
 \]</span></p>
 <ul>
 <li class="fragment"><span class="math inline">\(j\)</span>番目の係数<span class="math inline">\(\beta_{j}\)</span>：<strong>他の変数の値を固定した上で、</strong><span class="math inline">\(X_{i}\)</span>が1単位増えると<span class="math inline">\(Y_{i}\)</span>がどれくらい増えるか
@@ -383,7 +424,12 @@ Y_i=\beta_0+\underbrace{\beta_{1}X_{i1}+\beta_{2}X_{2i}+\cdots+\beta_{k}X_{ki}}_
 <h2>推定プロセス</h2>
 <p>推定プロセスは二変量と基本的には同じ</p>
 <ul>
-<li class="fragment">残差平方和：<span class="math inline">\(\sum \hat{\varepsilon_{i}}^2=\sum (\underbrace{Y_{i} - \hat{Y}_{i}}_{残差})^2=\sum \{Y_{i}-(\hat{\beta_{0}}+\hat{\beta_{1}}X_{1i}+\hat{\beta_{2}}X_{2i}+\cdots+\hat{\beta_{k}}X_{ki})\}^2\)</span></li>
+<li class="fragment">残差平方和： <span class="math display">\[
+\begin{align}
+\sum \hat{\varepsilon_{i}}^2&amp;=\sum (\underbrace{Y_{i} - \hat{Y}_{i}}_{残差})^2 \\
+&amp;=\sum \{Y_{i}-(\hat{\beta_{0}}+\hat{\beta_{1}}X_{1i}+\hat{\beta_{2}}X_{2i}+\cdots+\hat{\beta_{k}}X_{ki})\}^2
+\end{align}
+\]</span></li>
 <li class="fragment">残差平方和を最小化する<span class="math inline">\(\hat{\beta}_{0}, \hat{\beta}_{1}, \cdots, \hat{\beta}_{k}\)</span>を求める
 <ul>
 <li class="fragment">数学的に求めようとすると微積分＋線形代数が必要</li>
@@ -562,7 +608,21 @@ Y_i=\beta_0+\underbrace{\beta_{1}X_{i1}+\beta_{2}X_{2i}+\cdots+\beta_{k}X_{ki}}_
 <section>
 <section id="欠落変数バイアス" class="title-slide slide level1 center">
 <h1>欠落変数バイアス</h1>
-
+<aside class="notes">
+<p>ここまで40分</p>
+<p>休憩5分</p>
+<p>目標20分</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="欠落変数バイアス-1" class="slide level2">
 <h2>欠落変数バイアス</h2>
@@ -609,7 +669,7 @@ Y_{i}=\beta_{0}^{omit}+\beta_{1}^{omit}X_{1i}+\epsilon_{i}
 <aside><ol class="aside-footnotes"><li id="fn1"><p>ここでは内生性はないと仮定する。すなわち<span class="math inline">\(X_{1i}\)</span>と<span class="math inline">\(X_{2i}\)</span>も誤差項<span class="math inline">\(\nu_{i}\)</span>と相関はないとする。</p></li></ol></aside></section>
 <section class="slide level2">
 
-<p>2つの独立変数<span class="math inline">\(X_{1i}\)</span>と<span class="math inline">\(X_{2i}\)</span>の関係をモデル化した補助回帰分析を考えてみる。<sup>1</sup> <span class="math display">\[
+<p>2つの独立変数<span class="math inline">\(X_{1i}\)</span>と<span class="math inline">\(X_{2i}\)</span>の関係をモデル化した<strong>補助回帰分析</strong>を考えてみる。<sup>1</sup> <span class="math display">\[
 X_{2i}=\delta_{0}+\delta_{1}X_{1i}+\tau_{i}
 \]</span></p>
 <div class="fragment fade-in">
@@ -640,7 +700,20 @@ X_{2i}=\delta_{0}+\delta_{1}X_{1i}+\tau_{i}
 <section>
 <section id="測定誤差" class="title-slide slide level1 center">
 <h1>測定誤差</h1>
-
+<aside class="notes">
+<p>ここまで65分（01:05:00）</p>
+<p>目標20分</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
 <section id="クイズ-1" class="slide level2">
 <h2>クイズ</h2>
@@ -711,7 +784,7 @@ X_{1i}=\underbrace{X_{1i}^{*}}_{真の値}+\underbrace{\nu_{i}}_{測定誤差}
 \begin{align}
 　　　Y_{i}&amp;=\beta_{0}+\beta_{1}X_{1i}^{*}+\nu_{i} \\
      　　　&amp;=\beta_{0}+\beta_{1}(X_{1i}-\nu_{i})+\varepsilon_{i} \\
-     　　　&amp;=\beta_{0}+\beta_{1}\underbrace{X_{1i}}_{=X_{1i}^{*}+\nu_{i}}+(\underbrace{-\beta_{1}\nu_{i}+\varepsilon_{i}}_{新しい誤差項})
+     　　　&amp;=\beta_{0}+\beta_{1}\underbrace{X_{1i}}_{=X_{1i}^{*}+\nu_{i}}+\underbrace{(-\beta_{1}\nu_{i}+\varepsilon_{i})}_{新しい誤差項}
 \end{align}
 \]</span></p>
 </div>
@@ -723,16 +796,29 @@ X_{1i}=\underbrace{X_{1i}^{*}}_{真の値}+\underbrace{\nu_{i}}_{測定誤差}
 <section>
 <section id="まとめ" class="title-slide slide level1 center">
 <h1>まとめ</h1>
-
+<aside class="notes">
+<p>ここまで85分（01:25:00）</p>
+<p>目標20分</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
 </section>
-<section id="本日の目的と到達目標-1" class="slide level2">
+<section id="本日の目的と到達目標-1" class="slide level2 smaller">
 <h2>本日の目的と到達目標</h2>
 <h4 id="目的-1">目的</h4>
 <p>回帰分析のスタンダードである多変量モデルを紹介する。二変量モデルについて復習した後、多変量モデルが内生性の問題にどのように対処するのかを議論する。統制すべき変数を統制しない時に発生する欠落変数バイアスや、独立変数に測定誤差が含まれる場合の問題も合わせて検討する。</p>
 <div class="fragment fade-in">
 <h4 id="到達目標-1">到達目標</h4>
 <ol type="1">
-<li>多変量回帰モデル（<span class="math inline">\(Y_i=\beta_0+\beta_{1}X_{i}+\cdots+\beta_{k}X_{i}+\varepsilon_i\)</span>）の係数の意味を説明できる。</li>
+<li>多変量回帰モデル（<span class="math inline">\(Y_i=\beta_0+\beta_{1}X_{1i}+\beta_{2}X_{2i}+\cdots+\beta_{k}X_{ki}+\varepsilon_i\)</span>）の係数の意味を説明できる。</li>
 <li>多変量モデルが欠落変数バイアスにどのように対処できるのかを説明できる。</li>
 <li>欠落変数バイアスが生じる2つの条件を列挙できる。</li>
 <li>従属変数および独立変数における測定誤差の存在が係数の推定値に与える影響を説明できる。</li>
