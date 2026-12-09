@@ -49,6 +49,7 @@ website:
         - text: "11/基本編"
           href: 11_multibasics.qmd
         - text: "12/発展編"
+          href: 12_multiadv.qmd
         - text: "13/実習編"
       - section: ふりかえり
         contents: 

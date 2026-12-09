@@ -46,7 +46,7 @@ metadata-files:
 :::
 
 ## 本日の授業の位置付け
-![](figs/graphic_syllabus_ICPA2.png){.r-stretch}
+![](figs/graphic_syllabus_icpa2.png){.r-stretch}
 
 ## 小テストの講評
 - 受験者数189人
@@ -55,7 +55,7 @@ metadata-files:
 - 最小値0点
 - 最大値12点
 
-問6以降の正答率が低い（→[正答](10_testexec_assign.qmd)）
+問6以降の正答率が低い（→[正答](10_testexc_assign.html)）
 
 # 二変量から多変量へ
 ::: {.notes}

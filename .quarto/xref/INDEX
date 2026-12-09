@@ -112,5 +112,17 @@
   },
   "11_multibasics.qmd": {
     "11_multibasics.html": "0c2baa5b"
+  },
+  "11_multiadv_slide.qmd": {
+    "11_multiadv_slide.html": "d6b4b54e"
+  },
+  "12_multiadv_slide.qmd": {
+    "12_multiadv_slide.html": "ed41af5f"
+  },
+  "12_multiadv.qmd": {
+    "12_multiadv.html": "608bf12b"
+  },
+  "12_multiadv_quiz.qmd": {
+    "12_multiadv_quiz.html": "15b4bcdc"
   }
 }

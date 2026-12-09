@@ -1,0 +1,509 @@
+---
+title: "12/多変量回帰分析：発展編"
+date: 2026/12/15
+
+modified-date: today
+
+format: 
+  revealjs:
+    footer: "多変量回帰分析：発展編"
+    mermaid:
+      theme: neutral
+
+metadata-files: 
+  - "style/slide.yml"
+---
+
+{{< include _common.qmd >}}
+
+## 出席登録をお願いします
+![](figs/attendance_webclass.png)
+
+## 今日の目次
+
+1. はじめに
+1. 復習：多変量回帰分析
+1. 分散と多重共線性
+1. 標準化係数
+1. $F$検定
+1. まとめ
+
+# はじめに
+::: {.notes}
+目標15分
+:::
+## 本日の目的と到達目標 {.smaller}
+#### 目的
+多変量モデルについて深掘りする。多変量モデルにおける係数の標準誤差の計算方法を紹介し、推定の精度に影響する要因を議論する。多変量モデルにおいて係数同士の大きさを比較する方法として変数の標準化という方法を導入する。複数の係数に関する仮説検定として$F$検定を紹介する。
+
+::: {.fragment .fade-in}
+#### 到達目標
+1. 回帰係数の推定値の分散の式を使い、分散に影響を与える4つの要因を列挙できる。
+1. 多重共線性とは何か、それが係数の分散（標準誤差）にどのような影響を与えるのかを説明できる。
+1. 係数を標準化し、係数間の規模の大小を比較できる。
+1. $F$検定を用いて複数の係数に関する仮説を検定できる。
+
+:::
+
+## 本日の授業の位置付け
+![](figs/graphic_syllabus_icpa2.png){.r-stretch}
+
+## 小テストの講評
+TBD
+
+<!-- - 受験者数189人 -->
+<!-- - 平均6.95/12点 -->
+<!-- - 標準偏差3.12点 -->
+<!-- - 最小値0点 -->
+<!-- - 最大値12点 -->
+
+<!-- 問6以降の正答率が低い（→[正答](10_testexc_assign.html)） -->
+
+# 復習：多変量回帰分析
+```{r}
+#| echo: false
+Sales <- read_dta("data/Ch3_ChapterExample_RetailSales.dta")
+
+Sales <- Sales |> 
+  mutate(RetailBillions = retail_ns / 1000)
+```
+## 多変量回帰分析（重回帰分析）
+#### multiple regression
+$k$個の独立変数を含む以下の多変量モデルを推定
+
+$$
+Y_i=\beta_0+\underbrace{\beta_{1}X_{1i}+\beta_{2}X_{2i}+\cdots+\beta_{k}X_{ki}}_{k\text{個の独立変数}}+\varepsilon_i
+$$
+
+::: {.incremental}
+- $j$番目の係数$\beta_{j}$：**他の変数の値を固定した上で、**$X_{i}$が1単位増えると$Y_{i}$がどれくらい増えるか
+   - 「他の条件が等しければ（*ceteris paribus*）」
+- 関心のある独立変数以外の別の変数を**統制変数**という
+   - 統制変数を投入することで、その変数を誤差項から引き出し内生性に対処できる
+
+:::
+
+## 欠落変数バイアス
+#### omitted variable bias
+従属変数に影響し、独立変数と相関している変数をモデルに含めないと関心のある独立変数の推定値が歪む
+
+::: {.incremental}
+- 以下2つの条件が満たされるとき、欠落変数バイアスが発生
+   - 欠落変数が従属変数に確かに影響する
+   - 欠落変数と独立変数の間に相関がある
+- バイアス＝「欠落変数がもつ影響$\beta_{2}$」×「独立変数と欠落変数の相関$\delta_{1}$」
+
+:::
+
+## 例：気温と売上
+```{r}
+Sales_result_bivar <- lm(RetailBillions ~ temperature,
+                   data = Sales)
+Sales_result_multi <- lm(RetailBillions ~ temperature + month12,
+                   data = Sales)
+
+modelsummary(
+  list("二変量" = Sales_result_bivar,
+       "多変量" = Sales_result_multi),
+  output = "kableExtra",
+  coef_rename = c("temperature" = "気温",
+                  "month12"     = "12月",
+                  "(Intercept)" = "定数項"),
+  statistic = c("({std.error})", "[{statistic}]"),
+  stars = TRUE,
+  gof_map = list(
+    list("raw" = "nobs", "clean" = "N", "fmt" = 0),
+        list("raw" = "rmse", "clean" = "回帰標準偏差", "fmt" = 3),
+    list("raw" = "r.squared", "clean" = "R2", "fmt" = 3)
+  ),
+  ) |> 
+  kable_styling(full_width = FALSE,
+                bootstrap_options = c("striped", "hover"),
+                font_size = 30)
+
+
+```
+
+## 気温と売上における欠落変数バイアス
+![](figs/ommitted_bias.png){.r-stretch}
+
+# 分散と多重共線性
+## 多変量モデルの分散
+誤差が均一で、互いに相関していない時$j$番目の係数$\hat{\beta_{j}}$の分散$\operatorname{var}(\hat{\beta_{j}})$は以下のとおり。
+
+$$
+\operatorname{var}(\hat{\beta_{j}})=\frac{\hat{\sigma}^2}{N\times\text{var}(X_{j})\times(1-R^{2}_{j})}
+$$
+
+::: {.fragment .fade-in}
+基本的には二変量の時と同じ：
+
+::: {.incremental}
+- $\hat{\sigma}^2$：回帰分散…モデルで説明できずに残った$Y$のばらつき
+- $N$：サンプルサイズ
+- $\text{var}(X_{j})$：$X_{j}$の分散
+- $R^{2}_{j}$：$X_{j}$を従属変数として、残りすべての変数を独立変数とした補助回帰分析の決定係数
+
+:::
+:::
+
+## 質問
+独立変数同士の関係が強い時、$R^{2}_{j}$は1に近くなります。完全に相関する2つの変数をモデルに投入した場合は$R^{2}_{j}=1$です。このとき、$\text{var}(\hat{\beta_{j}})=\frac{\hat{\sigma}^2}{N\times\text{var}(X_{j})\times(1-R^{2}_{j})}$の値はどうなるでしょうか。
+
+[WebClassチャット](https://webclass.komazawa-u.ac.jp/webclass/login.php?id=3a5ce8783b0a6d6016efb6a608fc94d8)
+
+## 多重共線性（multicolinearity）
+独立変数が互いに相関していること
+
+::: {.fragment .fade-in}
+#### 完全多重共線性
+独立変数同士が完全に相関している、つまり$R^{2}_{j}=1$になっている場合
+
+::: {.incremental}
+- $\text{var}(\hat{\beta_{j}})$の分母は0→計算できない
+- 例：売上を従属変数としたモデルに摂氏温度と華氏温度を入れる
+
+:::
+:::
+
+::: {.fragment .fade-in}
+完全多重共線性でなくとも、$R^{2}_{j}$が大きい（1に近い時）は分散が大きくなる
+
+::: {.incremental}
+- $\text{var}(\hat{\beta_{j}})$の分母が0に近い→$\text{var}(\hat{\beta_{j}})$は極めて大きくなる
+
+:::
+
+
+:::
+
+::: {.fragment .fade-in}
+注意：多重共線性があっても係数自体の推定には影響はない＝**内生性とは別**！
+:::
+
+
+# 標準化係数
+```{r}
+Baseball <- read_dta("data/Ch5_ChapterExample_BaseballSalaries.dta")
+
+Baseball <- Baseball |> 
+  mutate(BatAvg = h / ab)
+```
+
+## 例：野球選手の年俸
+```{r}
+Baseball_result <- lm(salary ~ BatAvg + hr,
+                      data = Baseball)
+
+modelsummary(
+  list("モデル (1)" = Baseball_result),
+  output = "kableExtra",
+  coef_rename = c("salary" = "年俸",
+                  "BatAvg" = "打率",
+                  "hr"     = "本塁打",
+                  "(Intercept)" = "定数項"),
+  statistic = c("({std.error})"),
+  stars = TRUE,
+  gof_map = list(
+    list("raw" = "nobs", "clean" = "N", "fmt" = 0),
+        list("raw" = "rmse", "clean" = "回帰標準偏差", "fmt" = 3),
+    list("raw" = "r.squared", "clean" = "R2", "fmt" = 3)
+  ),
+  ) |> 
+  kable_styling(full_width = FALSE,
+                bootstrap_options = c("striped", "hover"),
+                font_size = 30)
+```
+
+::: {.fragment .fade-in}
+本塁打の係数より打率の係数が大きいですが、打率のほうが年俸に与える影響は大きい、と言える？言えない？（[WebClassチャット](https://webclass.komazawa-u.ac.jp/webclass/login.php?id=3a5ce8783b0a6d6016efb6a608fc94d8)）
+
+:::
+
+::: {.notes}
+例：野球選手の年俸
+
+- モデル：$年俸_{i}=\beta_{0}+\beta_{1}打率_{i}+\beta_{2}本塁打_{i}+\varepsilon_{i}$
+- 分析結果：$\hat{\beta}_{1}=12417629.72$、$\hat{\beta}_{2}=129627.36$
+   - 打率が1上がると1200万ドル年俸があがる
+   - 本塁打が1増えると13万ドル年俸があがる
+- 打率のほうが影響が大きいといえるか？→単位が違うので言えない
+  - 打率が1上がると年俸は1200万ドル上がる→打率は多くは0.2〜0.3くらい
+
+問いかけ
+
+- 目的：係数同士の比較の問題に気付き、標準偏差の標準化へと話を繋げる
+- 質問「（野球選手の年俸の分析結果を見せながら）この結果から本塁打の係数より打率の係数が大きいですが、打率のほうが年俸に与える影響は大きい、と言えるでしょうか。それとも言えないでしょうか。理由も含めて書き込んでみてください。」
+- 進行：WebClassチャット
+
+:::
+
+## 変数の標準化
+変数が平均から何標準偏差離れているかどうかを表すように変換
+
+$$
+X_{標準化}=\frac{X-\bar{X}}{\operatorname{sd(X)}}
+$$
+
+::: {.fragment .fade-in}
+
+::: {.columns style="font-size: 75%;"}
+
+::: {.column width="35%"}
+```{r}
+#| label: tbl-baseball-summary
+#| tbl-cap: "平均値と標準偏差"
+
+salary <- Baseball |> 
+  summarize(var  = "年俸",
+            mean = mean(salary, na.rm = TRUE) |> sprintf(fmt = "%.0f"),
+            sd   = sd(salary, na.rm = TRUE)   |> sprintf(fmt = "%.0f"))
+
+BatAvg <- Baseball |> 
+  summarize(var  = "打率",
+            mean = mean(BatAvg, na.rm = TRUE) |> sprintf(fmt = "%.3f"),
+            sd   = sd(BatAvg, na.rm = TRUE)   |> sprintf(fmt = "%.3f"))
+
+hr <- Baseball |> 
+  summarize(var  = "本塁打",
+            mean = mean(hr, na.rm = TRUE)     |> sprintf(fmt = "%.2f"),
+            sd   = sd(hr, na.rm = TRUE)       |> sprintf(fmt = "%.2f"))
+
+rbind(salary, BatAvg, hr) |> 
+  rename("変数"     = var,
+         "平均値"   = mean,
+         "標準偏差" = sd) |> 
+  knitr::kable(align = "lrr")
+```
+:::
+
+::: {.column width="65%"}
+```{r}
+#| label: tbl-baseball-std
+#| tbl-cap: "3人の選手の標準化"
+
+Baseball |> 
+  mutate(BatAvg     = round(BatAvg, 2),
+         salary_std = round(scale(salary), 2),
+         BatAvg_std = round(scale(BatAvg), 2),
+         hr_std     = round(scale(hr), 2),
+         ID         = row_number()) |> 
+  select(ID, salary, BatAvg, hr, salary_std, BatAvg_std, hr_std) |> 
+  rename("選手<br>ID" = ID,
+         "年俸"   = salary,
+         "打率"   = BatAvg,
+         "本塁打" = hr,
+         "年俸<br>(標準化)"   = salary_std,
+         "打率<br>(標準化)"   = BatAvg_std,
+         "本塁打<br>(標準化)" = hr_std) |> 
+  head(3) |> 
+  knitr::kable()
+```
+:::
+
+:::
+
+:::
+
+## 標準化係数
+すべての変数を標準化して回帰分析を行なった場合の係数を**標準化係数**といい、変数同士の比較に使える
+
+::: {.fragment .fade-in}
+```{r}
+Baseball_result <- lm(salary ~ BatAvg + hr,
+                      data = Baseball)
+Baseball_std_result <- lm(scale(salary) ~ scale(BatAvg) + scale(hr),
+                          data = Baseball)
+
+modelsummary(
+  list("標準化なし" = Baseball_result,
+       "標準化"     = Baseball_std_result),
+  output = "kableExtra",
+  coef_rename = c("BatAvg"        = "打率",
+                  "scale(BatAvg)" = "打率",
+                  "hr"            = "本塁打",
+                  "scale(hr)"     = "本塁打",
+                  "(Intercept)"   = "定数項"),
+  statistic = c("({std.error})"),
+  stars = TRUE,
+  gof_map = list(
+    list("raw" = "nobs", "clean" = "N", "fmt" = 0),
+    list("raw" = "rmse", "clean" = "回帰標準偏差", "fmt" = 3),
+    list("raw" = "r.squared", "clean" = "R2", "fmt" = 3)
+  )
+) |> 
+  kable_styling(full_width = FALSE,
+                bootstrap_options = c("striped", "hover"),
+                font_size = 30)
+
+```
+
+:::
+
+::: {.notes}
+標準化係数…すべての変数を標準化して回帰分析を行なった場合の係数を**標準化係数**といい、変数同士の比較に使える
+
+- 例：野球選手の年俸
+  - 分析結果：$\hat{\beta}_{1}=0.14$、$\hat{\beta}_{2}=0.48$
+  - 打率／本塁打がそれぞれ1標準偏差分増えたら年俸は何標準偏差増えるか
+  - 本塁打のほうが係数が大きいので影響も大きいと言える→ただし統計的にはF検定を使って判断
+  
+:::
+
+# $F$検定
+## $F$検定
+複数の変数に関する仮説を検証するために行われる検定
+
+::: {.incremental}
+- 例：野球選手の年俸
+  - 打率と本塁打の係数は両方とも0なのか（$H_{0}: \beta_{1}=\beta_{2}=0$）
+  - 打率と本塁打の係数は等しいのかどうか（$H_{0}: \beta_{1}=\beta_{2}$）
+
+:::
+
+## $F$検定の手順
+::: {.incremental}
+1. 非制約モデルと制約モデルそれぞれの決定係数を計算
+   - **非制約モデル**…係数に制約をつけないモデル
+   - **制約モデル**…帰無仮説が正しい場合の制約をつけたモデル
+1. $F$値（$F_{q, N-k}=\frac{(R^2_{非制約}-R^2_{制約})/q}{(1-R^2_{非制約})/(N-k)}$）を計算
+   - $N-k$：自由度
+   - $q$：制約の数＝帰無仮説にいくつ等号があるか
+1. 計算された$F$値が$F$分布上でどれくらい出やすいか出にくいかを評価
+
+:::
+
+## 例：野球選手の年俸
+打率と本塁打のそれぞれの係数が両方0かどうか
+
+::: {.incremental}
+- 非制約モデル：$年俸_{i}=\beta_{0}+\beta_{1}打率_{i}+\beta_{2}本塁打_{i}+\varepsilon_{i}$
+  - $R^2_{非制約}=0.2992$
+- 制約モデル…$H_{0}: \beta_{1}=\beta_{2}=0$ が正しいと仮定 → $年俸_{i}=\beta_{0}+\varepsilon_{i}$
+  - $R^2_{制約}=0$
+- サンプルサイズは $N=6762$、変数の数は $k=3$（定数項含む）、制約の数は $q=2$（$H_{0}: \beta_{1}=\beta_{2}=0$）なのでF値は…
+:::
+
+::: {.fragment .fade-in}
+::: {style="font-size: 75%;"}
+$$
+F_{q, N-k}=\frac{(R^2_{非制約}-R^2_{制約})/q}{(1-R^2_{非制約})/(N-k)}=\frac{(0.2992-0)/2}{(1-0.2992)/(6762-3)}=1442.849
+$$
+:::
+:::
+
+## 例：野球選手の年俸
+打率と本塁打の標準化係数は等しいのかどうか
+
+::: {.incremental}
+- 非制約モデル：$年俸_{i}=\beta_{0}+\beta_{1}打率_{i}+\beta_{2}本塁打_{i}+\varepsilon_{i}$
+  - $R^2_{非制約}=0.2992$
+- 制約モデル（$H_{0}: \beta_{1}=\beta_{2}$ を代入）
+  - $年俸_{i}=\beta_{0}+\beta_{1}打率_{i}+\boldsymbol{\beta_{1}}本塁打_{i}+\varepsilon_{i}$
+  - 整理すると：$年俸_{i}=\beta_{0}+\beta_{1}(打率_{i}+本塁打_{i})+\varepsilon_{i}$
+  - $R^2_{制約}=0.2602$
+- サンプルサイズは $N=6762$、変数の数は $k=3$（定数項含む）、制約の数は $q=1$（$H_{0}: \beta_{1}=\beta_{2}$）なのでF値は…
+
+:::
+
+
+::: {.fragment .fade-in}
+::: {style="font-size: 75%;"}
+$$
+F_{q, N-k}=\frac{(R^2_{非制約}-R^2_{制約})/q}{(1-R^2_{非制約})/(N-k)}=\frac{(0.2992-0.2602)/1}{(1-0.2992)/(6762-3)}=376.14
+$$
+:::
+:::
+
+## クイズ
+::: {}
+気温と12月ダミーを入れた多変量モデルにおいて、「気温と12月ダミーが両方0である」という帰無仮説のもとでの$F$値を求めてみてください（小数点第3位以下を四捨五入し、小数点第2位まで入力）。（[WebClass](https://webclass.komazawa-u.ac.jp/webclass/login.php?id=368054debb6a617d0e077495835facf4&page=1)）
+
+:::
+
+::: {.columns}
+::: {.column width=50%}
+```{r}
+Sales_result_bivar <- lm(RetailBillions ~ temperature,
+                   data = Sales)
+Sales_result_multi <- lm(RetailBillions ~ temperature + month12,
+                   data = Sales)
+
+modelsummary(
+  list("二変量" = Sales_result_bivar,
+       "多変量" = Sales_result_multi),
+  output = "kableExtra",
+  coef_rename = c("temperature" = "気温",
+                  "month12"     = "12月",
+                  "(Intercept)" = "定数項"),
+  statistic = c("({std.error})", "[{statistic}]"),
+  stars = TRUE,
+  gof_map = list(
+    list("raw" = "nobs", "clean" = "N", "fmt" = 0),
+        list("raw" = "rmse", "clean" = "回帰標準偏差", "fmt" = 3),
+    list("raw" = "r.squared", "clean" = "R2", "fmt" = 3)
+  ),
+  ) |> 
+  kable_styling(full_width = FALSE,
+                bootstrap_options = c("striped", "hover"),
+                font_size = 20)
+
+
+```
+
+:::
+
+::: {.column width=50%}
+ヒント：
+
+- $R^2_{制約}=0$ですが、$R^2_{制約}$は？
+- 等号の数$q$は？
+- 自由度（$N-k$）は？
+
+:::
+
+:::
+
+
+# まとめ
+::: {.notes}
+ここまで85分（01:25:00）
+
+目標20分
+:::
+
+
+## 本日の目的と到達目標 {.smaller}
+#### 目的
+多変量モデルについて深掘りする。多変量モデルにおける係数の標準誤差の計算方法を紹介し、推定の精度に影響する要因を議論する。多変量モデルにおいて係数同士の大きさを比較する方法として変数の標準化という方法を導入する。複数の係数に関する仮説検定として$F$検定を紹介する。
+
+::: {.fragment .fade-in}
+#### 到達目標
+1. 回帰係数の推定値の分散の式を使い、分散に影響を与える4つの要因を列挙できる。
+1. 多重共線性とは何か、それが係数の分散（標準誤差）にどのような影響を与えるのかを説明できる。
+1. 係数を標準化し、係数間の規模の大小を比較できる。
+1. $F$検定を用いて複数の係数に関する仮説を検定できる。
+
+:::
+
+
+## 次回までに
+::: {.fragment .fade-in}
+#### 事後学習
+
+ - 授業資料を見直し、目標到達をセルフチェック
+ - WebClass上での確認小テスト（金曜日まで）
+
+:::
+
+::: {.fragment .fade-in}
+#### 事前学習
+
+ - 教科書（第5章すべて）を再読する。
+ 
+:::
+
+::: {.fragment .fade-in}
+来週は**オンラインの実習回**です。PCから参加してください。
+:::
+

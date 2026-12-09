@@ -1,0 +1,19 @@
+{
+  "hash": "8958476cbfa0db7b79e0763b6bf3314f",
+  "result": {
+    "engine": "knitr",
+    "markdown": "---\ntitle: \"12/多変量回帰分析：発展編\"\ndate: 2026/12/15\n\nmodified-date: today\n\nformat: \n  revealjs:\n    footer: \"多変量回帰分析：発展編\"\n    mermaid:\n      theme: neutral\n\nmetadata-files: \n  - \"style/slide.yml\"\n---\n\n\n\n\n\n\n## 出席登録をお願いします\n![](figs/attendance_webclass.png)\n\n## 今日の目次\n\n1. はじめに\n1. 二変量から多変量へ\n1. 多変量回帰分析\n1. 欠落変数バイアス\n1. 測定誤差\n1. まとめ\n\n# はじめに\n::: {.notes}\n目標15分\n:::\n## 本日の目的と到達目標 {.smaller}\n#### 目的\n多変量モデルについて深掘りする。多変量モデルにおける係数の標準誤差の計算方法を紹介し、推定の精度に影響する要因を議論する。多変量モデルにおいて係数同士の大きさを比較する方法として変数の標準化という方法を導入する。複数の係数に関する仮説検定として$F$検定を紹介する。\n\n::: {.fragment .fade-in}\n#### 到達目標\n1. 回帰係数の推定値の分散の式を使い、分散に影響を与える4つの要因を列挙できる。\n1. 多重共線性とは何か、それが係数の分散（標準誤差）にどのような影響を与えるのかを説明できる。\n1. 係数を標準化し、係数間の規模の大小を比較できる。\n1. $F$検定を用いて複数の係数に関する仮説を検定できる。\n\n:::\n\n## 本日の授業の位置付け\n![](figs/graphic_syllabus_ICPA2.png){.r-stretch}\n\n## 小テストの講評\nTBD\n\n<!-- - 受験者数189人 -->\n<!-- - 平均6.95/12点 -->\n<!-- - 標準偏差3.12点 -->\n<!-- - 最小値0点 -->\n<!-- - 最大値12点 -->\n\n<!-- 問6以降の正答率が低い（→[正答](10_testexc_assign.html)） -->\n\n# まとめ\n::: {.notes}\nここまで85分（01:25:00）\n\n目標20分\n:::\n\n\n## 本日の目的と到達目標 {.smaller}\n#### 目的\n回帰分析のスタンダードである多変量モデルを紹介する。二変量モデルについて復習した後、多変量モデルが内生性の問題にどのように対処するのかを議論する。統制すべき変数を統制しない時に発生する欠落変数バイアスや、独立変数に測定誤差が含まれる場合の問題も合わせて検討する。\n\n::: {.fragment .fade-in}\n#### 到達目標\n1. 多変量回帰モデル（$Y_i=\\beta_0+\\beta_{1}X_{1i}+\\beta_{2}X_{2i}+\\cdots+\\beta_{k}X_{ki}+\\varepsilon_i$）の係数の意味を説明できる。\n1. 多変量モデルが欠落変数バイアスにどのように対処できるのかを説明できる。\n1. 欠落変数バイアスが生じる2つの条件を列挙できる。\n1. 従属変数および独立変数における測定誤差の存在が係数の推定値に与える影響を説明できる。\n\n:::\n\n## 次回までに\n::: {.fragment .fade-in}\n#### 事後学習\n\n - 授業資料を見直し、目標到達をセルフチェック\n - WebClass上での確認小テスト（金曜日まで）\n\n:::\n\n::: {.fragment .fade-in}\n#### 事前学習\n\n - 教科書（第5章）を読む。\n \n:::\n",
+    "supporting": [],
+    "filters": [
+      "rmarkdown/pagebreak.lua"
+    ],
+    "includes": {
+      "include-after-body": [
+        "\n<script>\n  // htmlwidgets need to know to resize themselves when slides are shown/hidden.\n  // Fire the \"slideenter\" event (handled by htmlwidgets.js) when the current\n  // slide changes (different for each slide format).\n  (function () {\n    // dispatch for htmlwidgets\n    function fireSlideEnter() {\n      const event = window.document.createEvent(\"Event\");\n      event.initEvent(\"slideenter\", true, true);\n      window.document.dispatchEvent(event);\n    }\n\n    function fireSlideChanged(previousSlide, currentSlide) {\n      fireSlideEnter();\n\n      // dispatch for shiny\n      if (window.jQuery) {\n        if (previousSlide) {\n          window.jQuery(previousSlide).trigger(\"hidden\");\n        }\n        if (currentSlide) {\n          window.jQuery(currentSlide).trigger(\"shown\");\n        }\n      }\n    }\n\n    // hookup for slidy\n    if (window.w3c_slidy) {\n      window.w3c_slidy.add_observer(function (slide_num) {\n        // slide_num starts at position 1\n        fireSlideChanged(null, w3c_slidy.slides[slide_num - 1]);\n      });\n    }\n\n  })();\n</script>\n\n"
+      ]
+    },
+    "engineDependencies": {},
+    "preserve": {},
+    "postProcess": true
+  }
+}
