@@ -49,17 +49,21 @@ metadata-files:
 ![](figs/graphic_syllabus_icpa2.png){.r-stretch}
 
 ## 小テストの講評
-TBD
+- 受験者数180人
+- 平均5.91/7点
+- 標準偏差1.45点
+- 最小値0点
+- 最大値7点
 
-<!-- - 受験者数189人 -->
-<!-- - 平均6.95/12点 -->
-<!-- - 標準偏差3.12点 -->
-<!-- - 最小値0点 -->
-<!-- - 最大値12点 -->
-
-<!-- 問6以降の正答率が低い（→[正答](10_testexc_assign.html)） -->
+問5と問7注意（→[正答](11_multibasics_quiz.html)）
 
 # 復習：多変量回帰分析
+::: {.notes}
+ここまで15分
+
+目標10分
+:::
+
 ```{r}
 #| echo: false
 Sales <- read_dta("data/Ch3_ChapterExample_RetailSales.dta")
@@ -128,6 +132,11 @@ modelsummary(
 ![](figs/ommitted_bias.png){.r-stretch}
 
 # 分散と多重共線性
+::: {.notes}
+ここまで25分
+
+目標20分
+:::
 ## 多変量モデルの分散
 誤差が均一で、互いに相関していない時$j$番目の係数$\hat{\beta_{j}}$の分散$\operatorname{var}(\hat{\beta_{j}})$は以下のとおり。
 
@@ -183,6 +192,14 @@ $$
 
 
 # 標準化係数
+::: {.notes}
+ここまで45分
+
+休憩5分
+
+目標15分
+:::
+
 ```{r}
 Baseball <- read_dta("data/Ch5_ChapterExample_BaseballSalaries.dta")
 
@@ -351,6 +368,12 @@ modelsummary(
 :::
 
 # $F$検定
+::: {.notes}
+ここまで65分（01:05:00）
+
+目標20分
+:::
+
 ## $F$検定
 複数の変数に関する仮説を検証するために行われる検定
 
