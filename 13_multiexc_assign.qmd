@@ -1,0 +1,142 @@
+---
+title: "13/R実習課題"
+modified-date: today
+format: html
+---
+
+{{< include _common.qmd >}}
+
+```{r}
+#| include: false
+
+load("data/03_Olympic_data.RData")
+olympic <- na.omit(data.frame(
+  ID, country, year, medals, athletes, GDP, temp, population, host
+))
+saveRDS(olympic, file = "13_Olympic_data.RDS")
+```
+
+
+::: {.callout-important}
+注意：この課題では冬季オリンピックのデータを再び用いる。WebClassの「第13回R実習課題データ」から `13_Olympic_data.RDS` を改めてダウンロードし、Posit Cloud上にアップロードした上で `olympic <- readRDS("13_Olympic_data.RDS")` を実行すること。
+
+:::
+
+**締切：2026年12月27日24:00**
+
+以下の問題に答えなさい。なお回答はWebClass上とする。数値入力問題では、特に指示がない限り**小数点第3位を四捨五入し、小数点第2位まで**入力すること。
+
+1980年から2014年までの冬季オリンピックに関するデータを分析する。コードブックは以下の通り（教科書p.59より抜粋）。
+
+| 変数名 | 説明 |
+| ------ | ------ |
+| `medals` | 獲得したメダルの総数 |
+| `athletes` | 五輪競技団の選手総数 |
+| `GDP` | 国の国内総生産（1人あたりGDP、1万米ドル単位） |
+| `temp` | 北半球の国であれば1月の、南半球の国であれば7月の、国内最大都市の平均最高気温（華氏） |
+| `population` | 国の人口（10万人単位） |
+| `host` | その国がホスト国であれば1、そうでなければ0 |
+
+```{r}
+#| include: false
+rm(list = ls())
+olympic <- readRDS("13_Olympic_data.RDS")
+```
+
+## 問題
+
+問１：`olympic` データを用い、`medals` を従属変数、`athletes`、`GDP`、`temp`、`population`、`host` を独立変数とする多変量回帰モデルを推定しなさい。このとき、開催国ダミー（`host`）の推定された係数（`Estimate`）はいくらか。小数点第3位を四捨五入し、小数点第2位まで入力しなさい。
+
+- 数値を入力：<u>　　　</u>
+
+```{r}
+#| include: false
+res_multi <- lm(medals ~ athletes + GDP + temp + population + host, data = olympic)
+summary(res_multi)
+```
+
+問２：問１で推定したモデルについて、`confint()` 関数を用いて各係数の95%信頼区間を計算しなさい。このとき、`athletes`（選手数）の係数の95%信頼区間の**下限**はいくらか。小数点第3位を四捨五入し、小数点第2位まで入力しなさい。
+
+- 数値を入力：<u>　　　</u>
+
+```{r}
+#| include: false
+confint(res_multi)
+```
+
+問３：問１の多変量モデルの分析結果（`summary()`）から読み取れる内容として、最も適切なものを以下からすべて選びなさい。
+<!-- 正解は1, 3  -->
+
+1. 他の変数を一定にしたとき、`athletes`（選手数）が多い国ほどメダル獲得数が多い傾向にあり、その効果は5%水準で統計的に有意である。
+2. 他の変数を一定にしたとき、`GDP`（1人あたりGDP）は5%水準で統計的に有意ではない。
+3. 他の変数を一定にしたとき、`host`（開催国ダミー）の係数は有意に正であり、開催国になるほどメダル数が増える傾向にある。
+4. 他の変数を一定にしたとき、すべての独立変数が5%水準で統計的に有意ではない。
+
+問４：華氏気温 `temp` を摂氏に変換した新しい変数 `olympic$temp_c <- (olympic$temp - 32) / 1.8` をc成して `olympic` に追加し、問１のモデルに `temp_f` を加えて `lm(medals ~ athletes + GDP + temp + temp_c + population + host, data = olympic)` を実行した。このとき、`summary()` の出力で `temp_c` の行はどのように表示されるか。最も適切なものを1つ選びなさい。
+
+1. 係数が `0` に近い値になり、標準誤差が非常に大きくなる。
+2. 係数が `temp` とまったく同じ値になる。
+3. 係数や標準誤差がすべて `NA` と表示され、計算されない。
+4. Rがエラーを出して停止し、他の変数の係数も一切表示されない。
+
+```{r}
+#| include: false
+olympic$temp_c <- (olympic$temp - 32) / 1.8
+res_col <- lm(medals ~ athletes + GDP + temp + temp_c + population + host, data = olympic)
+summary(res_col)
+```
+
+問５：単位の異なる変数同士の影響の大きさを比較するため、`scale()` 関数を用いてすべての変数（従属変数 `medals` および各独立変数）を標準化した上で、問１と同じ多変量モデル（`temp_c` は含めない）を推定しなさい。このとき、標準化された `athletes` の係数（標準化係数）はいくらか。小数点第3位を四捨五入し、小数点第2位まで入力しなさい。
+
+- 注：指数表記になっていた場合は読み方に注意！例えば`1.64e-0.1`なら$1.64\times10^{-1}=1.64\times0.1=0.164$である。
+
+<!-- 答え：8.267e-01=0.8267つまり0.827 -->
+
+- 数値を入力：<u>　　　</u>
+
+```{r}
+#| include: false
+res_std <- lm(
+  scale(medals) ~ scale(athletes) + scale(GDP) + scale(temp) + scale(population) + scale(host),
+  data = olympic
+)
+summary(res_std)
+```
+
+問６：問５で求めた標準化係数の絶対値を比較したとき、他の条件を一定にして「1標準偏差」変化したときにメダル数（`medals`）に**最も大きな影響を与えている**独立変数はどれか。以下から1つ選びなさい。
+
+- 注：ここも指数表記になっていた場合は読み方に注意！例えば`1.64e-0.1`なら$1.64\times10^{-1}=0.164$、`4.87e-0.3`なら$4.87\times10^{-3}=0.00487$である。
+
+1. `athletes`
+2. `GDP`
+3. `temp`
+4. `population`
+5. `host`
+
+<!-- 答えは`athlete` -->
+
+問７：問１の多変量モデルの `summary()` の最下行に表示される `F-statistic` とその `p-value` に基づき、「すべての独立変数の係数が同時に0である（$H_0: \beta_1 = \beta_2 = \beta_3 = \beta_4 = \beta_5 = 0$）」という帰無仮説を5%水準で検定した結論として正しいものを1つ選びなさい。
+
+1. $p$値が0.05より大きいため、帰無仮説は棄却できない。
+2. $p$値が0.05より小さいため、帰無仮説は棄却される（少なくとも1つの変数の係数は0ではない）。
+3. $F$値が負の値になるため、検定を行うことができない。
+
+問８：問１の多変量モデルを**非制約モデル**とし、「1人あたりGDPと人口はメダル数にまったく影響しない（$H_0: \beta_{\text{GDP}} = \beta_{\text{population}} = 0$）」という帰無仮説を $F$ 検定で検証したい。`olympic` データから `GDP` と `population` を除外した**制約モデル**を推定し、講義で学んだ計算式を用いて $F$ 値を計算しなさい。小数点第3位を四捨五入し、小数点第2位まで入力しなさい。
+
+- 数値を入力：<u>　　　</u>
+
+<!-- 正解：5.24 -->
+
+```{r}
+#| include: false
+r2_unres <- summary(res_multi)$r.squared
+df_unres <- summary(res_multi)$df[2]
+
+res_const <- lm(medals ~ athletes + temp + host, data = olympic)
+r2_res <- summary(res_const)$r.squared
+
+q <- 2
+f_val <- ((r2_unres - r2_res) / q) / ((1 - r2_unres) / df_unres)
+f_val
+1 - pf(f_val, df1 = q, df2 = df_unres)
+```

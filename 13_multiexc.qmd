@@ -1,0 +1,291 @@
+---
+title: "13/多変量回帰分析：実習編"
+modified-date: today
+format: html
+abstract: （R実習回）多変量回帰分析について、これまで学んだことをふりかえるとともに、自分でR上で実装し、その結果を解釈してみる。
+---
+
+{{< include _common.qmd >}}
+
+```{r}
+#| include: false
+
+# 売上データの準備と保存
+sales <- read_dta("data/Ch3_ChapterExample_RetailSales.dta")
+
+sales <- sales |> 
+  mutate(RetailBillions = retail_ns / 1000)
+
+sales |> 
+  saveRDS("sales.RDS")
+
+# 野球選手年俸データの準備と保存
+baseball <- read_dta("data/Ch5_ChapterExample_BaseballSalaries.dta")
+
+baseball <- baseball |> 
+  mutate(BatAvg = h / ab)
+
+baseball |> 
+  saveRDS("baseball.RDS")
+
+```
+
+
+## 準備学習
+- [ ] 【事前】教科書（第5章全て）を再読する。
+- [ ] 【事後】配布資料やノートを見直し、到達目標が達成できているかチェックする。
+- [ ] 【事後】WebClass上でのR実習課題に回答し、提出（日曜日まで）
+    <!-- - 問題は[こちら](13_multiexc_assign.qmd) -->
+
+## 実習の進行と到達目標
+今回の実習ではスライドではなくこちらのファイルに沿って行う。到達目標は以下の通り。
+
+::: {.callout-note}
+#### 到達目標
+- [ ] R上で必要なコマンドを使い、多変量回帰分析を実装できる。
+- [ ] R上での多変量回帰分析の分析結果を解釈できる。
+- [ ] 多重共線性が発生している場合、R上で何が起こるかを説明できる。
+- [ ] R上で変数を標準化した回帰分析を実装できる。
+- [ ] R上で$F$検定を実装し解釈できる。
+:::
+
+**WebClass上の出席登録も忘れずに！**
+
+## 本日の授業の位置付け
+![](figs/graphic_syllabus_icpa2.png)
+
+## 小テストの講評
+TBD
+
+## 実習の準備
+
+### Posit Cloudの準備
+Posit Cloudにログインし、前回のWorkspace（例えば「ICPA2」）に入ったら、以下の準備を行おう。
+
+* セッションのリスタート：最上部ツールバーの `Session > Restart R`
+* オブジェクトのクリア：右上Environmentの🧹をクリック
+* コンソールのクリア：Consoleペーン右上の🧹をクリック（色が見づらいが🔍の隣にある）
+* 新しいスクリプトの作成と保存：ツールバーFile直下のアイコンからR Script
+  * 「`13_multiexc.R`」などの名前をつけて保存
+
+### データのインポート
+今回の実習では、第11回・第12回の講義で扱った2つのデータセット（小売売上データ `sales.RDS`、野球選手年俸データ `baseball.RDS`）を使用する。
+
+- WebClassにアクセスし「第13回R実習データ」から2つのデータをダウンロードする
+- Posit Cloud上にアップロードした上で、以下のコマンドを実行しインポートする
+
+```{r}
+sales <- readRDS("sales.RDS")
+baseball <- readRDS("baseball.RDS")
+```
+
+### データの確認
+まずは `head()` 関数を使って、それぞれのデータフレームにどのような変数が含まれているかを確認しよう。
+
+```{r}
+head(sales)
+head(baseball)
+```
+
+- `sales` の主な変数：
+  - `RetailBillions`：小売売上高（10億ドル単位）
+  - `temperature`：気温（菓子）
+  - `month12`：12月ダミー（12月なら1、それ以外の月なら0）
+- `baseball` の主な変数：
+  - `salary`：選手の年俸（ドル）
+  - `BatAvg`：打率（安打数 `h` ÷ 打数 `ab`）
+  - `hr`：本塁打数
+
+## 多変量回帰分析の復習
+
+### 多変量回帰モデル
+$k$個の独立変数を含む多変量回帰モデルは以下のように表される。
+
+$$
+Y_i = \beta_0 + \beta_1 X_{1i} + \beta_2 X_{2i} + \cdots + \beta_k X_{ki} + \varepsilon_i
+$$
+
+- $j$番目の係数 $\beta_j$：**他の変数の値を固定した上で**（*ceteris paribus*：「他の条件が等しければ」）、$X_j$ が1単位増えると $Y_i$ がどれくらい増えるかを表す。
+- 関心のある独立変数以外の変数を**統制変数**といい、統制変数をモデルに投入することで誤差項から要因を引き出し、**欠落変数バイアス**（内生性）に対処できる。
+
+### 多変量モデルの分散
+誤差が均一で互いに相関していないとき、$j$番目の係数 $\hat{\beta}_j$ の分散は以下の式で計算される。
+
+$$
+\operatorname{var}(\hat{\beta}_j) = \frac{\hat{\sigma}^2}{N \times \operatorname{var}(X_j) \times (1 - R_j^2)}
+$$
+
+ここで $R_j^2$ は、$X_j$ を従属変数、残りのすべての独立変数を説明変数として回帰分析（補助回帰）を行ったときの決定係数である。
+
+##  多変量回帰の実装と解釈
+
+##### 二変量と多変量の比較
+R上で多変量回帰分析を行う手順は、基本的に二変量の場合と変わらない。`lm()` 関数の右辺に `+` で変数を追加するだけである。まずは小売売上データを使い、二変量モデルと多変量モデル（12月ダミーを追加）をそれぞれ推定して結果を比べてみよう。
+
+```{r}
+# 二変量モデル（気温のみ）
+sales_bivar <- lm(RetailBillions ~ temperature, data = sales)
+summary(sales_bivar)
+
+# 多変量モデル（気温 ＋ 12月ダミー）
+sales_multi <- lm(RetailBillions ~ temperature + month12, data = sales)
+summary(sales_multi)
+```
+
+`summary()` を実行すると出力される `Coefficients` の表が主要な結果である。各列の意味は以下の通り。
+
+- `Estimate`：切片と傾きのOLS推定値
+- `Std. Error`：切片と傾きの標準誤差
+- `t value`：$t$値（推定値 $\div$ 標準誤差）
+- `Pr(>|t|)`：$p$値（計算された$t$値の絶対値よりも極端な値が出る両側確率）
+
+二変量モデルでは負だった `temperature` の係数が、12月ダミー `month12` を統制することで正になったことに注意しよう。これは二変量モデルでは12月ダミーが統制されていない場合、誤差項の中に入ってしまい気温と負の相関が生じてしまっていたことによる。
+
+### 信頼区間の計算
+これまでの授業では信頼区間を手計算の式で紹介したが、Rでは `confint()` 関数を使うことで95%信頼区間を簡単に計算できる。
+
+```{r}
+confint(sales_multi) # デフォルトは95%信頼区間
+confint(sales_multi, level = 0.99) # levelオプションで水準を変更可能
+```
+
+## 多重共線性と変数の標準化
+
+### 多重共線性（Multicollinearity）
+独立変数同士が互いに強く相関している状態を**多重共線性**という。このとき $R_j^2$ が1に近づくため、分散の式の分母 $(1 - R_j^2)$ が小さくなり、係数の分散（標準誤差）が大きくなる。
+
+実際に `sales` データを使って、2つのパターンをR上で試してみよう。
+
+1. **完全多重共線性（$R_j^2 = 1$）**：華氏温度 `temperature` から計算した摂氏温度 `temp_c` を同時に投入する。
+2. **強い相関がある場合（$R_j^2 \approx 1$）**：華氏温度にわずかなランダム誤差を加えた変数 `temp_noise` を投入する。
+
+```{r}
+# 1. 摂氏温度（(華氏 - 32) / 1.8 ）を作成して投入（完全多重共線性）
+sales$temp_c <- (sales$temperature - 32) / 1.8
+sales_col1 <- lm(RetailBillions ~ temperature + temp_c + month12, data = sales)
+summary(sales_col1)
+```
+
+完全多重共線性がある場合、Rは係数を計算できないため、後から入れた変数の結果がすべて `NA` と表示される。ちなみに以下の散布図から、摂氏温度と華氏温度は完全に相関していることがわかる。
+
+```{r}
+plot(sales$temperature, sales$temp_c)
+```
+
+
+
+次に、わずかな誤差を加えた変数を投入してみよう。
+
+```{r}
+# 2. 華氏温度にわずかな誤差を加えた変数を作成して投入
+set.seed(123)
+sales$temp_noise <- sales$temperature + rnorm(nrow(sales), mean = 0, sd = 0.5)
+sales_col2 <- lm(RetailBillions ~ temperature + temp_noise + month12, data = sales)
+summary(sales_col2)
+```
+
+`NA` にはならないが、`temperature` と `temp_noise` の標準誤差（`Std. Error`）が大きくなり、統計的に有意でなくなっていることが確認できる。ちなみに以下の散布図から、`temperature` と `temp_f_noise`はほぼ完全に相関していることがわかる。
+
+```{r}
+plot(sales$temperature, sales$temp_noise)
+```
+
+最後に多重共線性の問題の本質について注意。多重共線性とは**推定の「精度」を下げる問題**であり、**係数自体の不偏性（内生性の問題）とは別**である。
+
+### 変数の標準化と標準化係数
+次に野球選手の年俸データ `baseball` を使い、打率（`BatAvg`）と本塁打（`hr`）のどちらが年俸（`salary`）に大きな影響を与えているかを分析する。
+
+```{r}
+baseball_res <- lm(salary ~ BatAvg + hr, data = baseball)
+summary(baseball_res)
+```
+
+`BatAvg` の係数の方が圧倒的に大きく見えるが、打率（0〜1の小数）と本塁打（整数）では**単位が異なる**ため、このままでは影響の大小を比較できない。そこで、各変数を「平均からの標準偏差何個分か」に変換する**標準化**を行う。
+
+$$
+X_{\text{標準化}} = \frac{X - \bar{X}}{\operatorname{sd}(X)}
+$$
+
+Rでは `scale()` 関数で変数を標準化できる。やり方は2通りある。
+
+```{r}
+# 方法1：あらかじめ標準化した新しい変数を作成してから分析する
+baseball$salary_std <- scale(baseball$salary)
+baseball$BatAvg_std <- scale(baseball$BatAvg)
+baseball$hr_std <- scale(baseball$hr)
+
+baseball_std1 <- lm(salary_std ~ BatAvg_std + hr_std, data = baseball)
+summary(baseball_std1)
+
+# 方法2：lm() 関数の式の中で直接 scale() を使って標準化する
+baseball_std2 <- lm(scale(salary) ~ scale(BatAvg) + scale(hr), data = baseball)
+summary(baseball_std2)
+```
+
+どちらの方法でも同じ**標準化係数**が得られる。標準化すると、本塁打（`hr`）が1標準偏差増えたときの年俸の変化の方が、打率（`BatAvg`）よりも大きいことが読み取れる。
+
+なお標準化する前と後で、定数項以外の$p$値と有意水準に変化はないが、実はこれは偶然ではない。変数を標準化してもしなくても、実は統計的仮説検定にはそこまで影響しないことは便利な性質として覚えておくとよい。ちなみに$p$値の値が`<2e-16`という表記になっているが、これを**指数表記**といい、コンピュータ上で極めて小さい数を表すのによく使われる表記である。この場合、$2\times10^{-16}=0.0000000000000002$を意味する。めっちゃちっちゃい。
+
+## $F$検定
+
+### $F$検定の仕組み
+**$F$検定**は、複数の係数に関する仮説を同時に検証するための検定である。係数に制約をつけない**非制約モデル**と、帰無仮説が正しいと仮定した**制約モデル**をそれぞれ推定し、2つの決定係数（$R^2$）を使って以下の$F$値を計算する。
+
+$$
+F_{q, N-k} = \frac{(R^2_{\text{非制約}} - R^2_{\text{制約}}) / q}{(1 - R^2_{\text{非制約}}) / (N - k)}
+$$
+
+* $q$：制約の数（帰無仮説に含まれる等号の数）
+* $N - k$：非制約モデルの自由度（サンプルサイズ $N$ から定数項を含む変数の数 $k$ を引いたもの）
+
+### パターン1：すべての係数が0かどうか（`lm()` の出力で確認）
+帰無仮説が $H_0: \beta_1 = \beta_2 = 0$（「すべての独立変数の係数が0である」）の場合、実は `summary()` の一番下の行に `F-statistic` として自動的に計算結果が表示されている。
+
+```{r}
+summary(baseball_res)
+```
+
+出力の最下行にある `F-statistic` とその右の `p-value` を見れば、モデル全体として意味のある説明力があるかを一目で判断できる。この場合$F$値は1444で、$p$値は`2.2e-16`なので帰無仮説は5%水準でも1%でも棄却される、すなわち打率`BatAvg`の係数もホームラン`hr`の係数も0であるといことはなさそうである。
+
+### パターン2：手動で$F$検定を実装する
+「標準化後の打率の係数と本塁打の係数が等しいかどうか」（$H_0: \beta_1 = \beta_2$）のように、特定の仮説を検証したい場合は、制約モデルを自分で推定し、決定係数 $R^2$ と自由度を取り出して$F$値を計算する。
+
+```{r}
+# 非制約モデル（すでに推定した baseball_std2）から決定係数と自由度を取り出す
+r2_unres <- summary(baseball_std2)$r.squared
+df_unres <- summary(baseball_std2)$df[2] # 残差の自由度 (N - k)
+
+# 制約モデル：H0: beta_1 = beta_2 のもとでは scale(BatAvg) + scale(hr) の和を1つの変数として投入する
+baseball_const <- lm(scale(salary) ~ I(scale(BatAvg) + scale(hr)), data = baseball)
+r2_res <- summary(baseball_const)$r.squared
+
+# 制約の数 q = 1（等号が1つ）
+q <- 1
+
+# F値の計算
+f_val <- ((r2_unres - r2_res) / q) / ((1 - r2_unres) / df_unres)
+f_val
+```
+
+次に、第10回で学んだ `qt()` や `pt()` の$F$分布版である **`qf()`**（臨界値の計算）と **`pf()`**（$p$値の計算）を使って統計的有意性を判断する。
+
+```{r}
+# 有意水準5%（上側5%）の臨界値
+qf(0.95, df1 = q, df2 = df_unres)
+
+# 計算されたF値に対応するp値（右側面積なので 1 - pf()）
+1 - pf(f_val, df1 = q, df2 = df_unres)
+```
+
+$F$値が臨界値を大きく上回っており、$p$値も0.05よりはるかに小さいため（ほぼ0だが、小さすぎて0と出力される）、帰無仮説 $H_0: \beta_1 = \beta_2$ は棄却される。つまり、打率と本塁打の標準化係数には統計的に有意な差がある（本塁打の方が影響が大きい）と結論づけられる。
+
+---
+
+## 次回までに
+
+#### 事後学習
+- 授業資料を見直し、目標到達をセルフチェック
+- WebClass上でのR実習課題（日曜日まで）
+
+###### 事前学習
+- 年明け（第14回）は対面で授業全体のまとめと期末試験の案内、および実際の政治学の分析例を読み解く練習を行う。これまでの講義資料を軽く見直しておくこと。
