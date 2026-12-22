@@ -472,10 +472,10 @@ window.Quarto = {
 </section>
 <section id="データのインポート" class="level3">
 <h3 class="anchored" data-anchor-id="データのインポート">データのインポート</h3>
-<p>今回の実習では、第11回・第12回の講義で扱った2つのデータセット（小売売上データ <code>sales.RDS</code>、野球選手年俸データ <code>baseball.RDS</code>）を使用する。</p>
+<p>今回の実習では、第11回・第12回の講義で扱った2つのデータセット（小売売上データ <code>sales.RDS</code>、野球選手年俸データ <code>baseball.RDS</code>）を使用する。また分析用コードは<code>13_multiexc.R</code>にまとめられている。</p>
 <ul>
-<li>WebClassにアクセスし「第13回R実習データ」から2つのデータをダウンロードする</li>
-<li>Posit Cloud上にアップロードした上で、以下のコマンドを実行しインポートする</li>
+<li>WebClassにアクセスし「第13回R実習データ」から2つのデータとダウンロードする</li>
+<li>Posit Cloud上にアップロードした上で、以下のコマンドを実行しインポートする（分析用コードを実行していってもよい）</li>
 </ul>
 <div class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>sales <span class="ot">&lt;-</span> <span class="fu">readRDS</span>(<span class="st">"sales.RDS"</span>)</span>
@@ -527,7 +527,7 @@ window.Quarto = {
 <li><code>sales</code> の主な変数：
 <ul>
 <li><code>RetailBillions</code>：小売売上高（10億ドル単位）</li>
-<li><code>temperature</code>：気温（菓子）</li>
+<li><code>temperature</code>：気温（華氏）</li>
 <li><code>month12</code>：12月ダミー（12月なら1、それ以外の月なら0）</li>
 </ul></li>
 <li><code>baseball</code> の主な変数：

@@ -260,7 +260,7 @@ window.Quarto = {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
-  <a href="./13_multiexec.qmd" class="sidebar-item-text sidebar-link">
+  <a href="./13_multiexc.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">13/実習編</span></a>
   </div>
 </li>
@@ -347,6 +347,7 @@ window.Quarto = {
 </div>
 <div class="callout-body-container callout-body">
 <p>注意：この課題では冬季オリンピックのデータを再び用いる。WebClassの「第13回R実習課題データ」から <code>13_Olympic_data.RDS</code> を改めてダウンロードし、Posit Cloud上にアップロードした上で <code>olympic &lt;- readRDS("13_Olympic_data.RDS")</code> を実行すること。</p>
+<p>また、分析用のRスクリプト（<code>13_multiexc_assign.R</code>）もWebClass上に用意している。各自でコードを書いて分析してもよいし、このスクリプトをPosit Cloud上にアップロードしてそのまま実行し、出力結果を読み取る形で回答しても構わない。</p>
 </div>
 </div>
 <p><strong>締切：2026年12月27日24:00</strong></p>
@@ -407,7 +408,7 @@ window.Quarto = {
 <li>他の変数を一定にしたとき、<code>host</code>（開催国ダミー）の係数は有意に正であり、開催国になるほどメダル数が増える傾向にある。</li>
 <li>他の変数を一定にしたとき、すべての独立変数が5%水準で統計的に有意ではない。</li>
 </ol>
-<p>問４：華氏気温 <code>temp</code> を摂氏に変換した新しい変数 <code>olympic$temp_c &lt;- (olympic$temp - 32) / 1.8</code> をc成して <code>olympic</code> に追加し、問１のモデルに <code>temp_f</code> を加えて <code>lm(medals ~ athletes + GDP + temp + temp_c + population + host, data = olympic)</code> を実行した。このとき、<code>summary()</code> の出力で <code>temp_c</code> の行はどのように表示されるか。最も適切なものを1つ選びなさい。</p>
+<p>問４：華氏気温 <code>temp</code> を摂氏に変換した新しい変数 <code>olympic$temp_c &lt;- (olympic$temp - 32) / 1.8</code> を作成して <code>olympic</code> に追加し、問１のモデルに <code>temp_c</code> を加えて <code>lm(medals ~ athletes + GDP + temp + temp_c + population + host, data = olympic)</code> を実行した。このとき、<code>summary()</code> の出力で <code>temp_c</code> の行はどのように表示されるか。最も適切なものを1つ選びなさい。</p>
 <ol type="1">
 <li>係数が <code>0</code> に近い値になり、標準誤差が非常に大きくなる。</li>
 <li>係数が <code>temp</code> とまったく同じ値になる。</li>
@@ -416,7 +417,7 @@ window.Quarto = {
 </ol>
 <p>問５：単位の異なる変数同士の影響の大きさを比較するため、<code>scale()</code> 関数を用いてすべての変数（従属変数 <code>medals</code> および各独立変数）を標準化した上で、問１と同じ多変量モデル（<code>temp_c</code> は含めない）を推定しなさい。このとき、標準化された <code>athletes</code> の係数（標準化係数）はいくらか。小数点第3位を四捨五入し、小数点第2位まで入力しなさい。</p>
 <ul>
-<li>注：指数表記になっていた場合は読み方に注意！例えば<code>1.64e-0.1</code>なら<span class="math inline">\(1.64\times10^{-1}=1.64\times0.1=0.164\)</span>である。</li>
+<li>注：指数表記になっていた場合は読み方に注意！例えば<code>1.64e-01</code>なら<span class="math inline">\(1.64\times10^{-1}=1.64\times0.1=0.164\)</span>である。</li>
 </ul>
 <!-- 答え：8.267e-01=0.8267つまり0.827 -->
 <ul>
@@ -424,7 +425,7 @@ window.Quarto = {
 </ul>
 <p>問６：問５で求めた標準化係数の絶対値を比較したとき、他の条件を一定にして「1標準偏差」変化したときにメダル数（<code>medals</code>）に<strong>最も大きな影響を与えている</strong>独立変数はどれか。以下から1つ選びなさい。</p>
 <ul>
-<li>注：ここも指数表記になっていた場合は読み方に注意！例えば<code>1.64e-0.1</code>なら<span class="math inline">\(1.64\times10^{-1}=0.164\)</span>、<code>4.87e-0.3</code>なら<span class="math inline">\(4.87\times10^{-3}=0.00487\)</span>である。</li>
+<li>注：指数表記になっていた場合は読み方に注意！例えば<code>1.64e-01</code>なら<span class="math inline">\(1.64\times10^{-1}=1.64\times0.1=0.164\)</span>である。</li>
 </ul>
 <ol type="1">
 <li><code>athletes</code></li>
