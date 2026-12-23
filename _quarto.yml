@@ -55,7 +55,9 @@ website:
       - section: ふりかえり
         contents: 
         - text: "14/授業全体のふりかえり"
+          href: 14_review.qmd
         - text: "15/理解度の確認"
+          href: 15_exam.qmd
       - section: "付録"
         contents:
         - text: "付録01/スライドの保存方法"
